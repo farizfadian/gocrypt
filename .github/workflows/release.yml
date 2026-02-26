@@ -1,0 +1,191 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# GoCrypt - Release Workflow
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# This workflow automatically creates a GitHub Release when you push a version tag.
+# 
+# Usage:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+#
+# This will:
+# 1. Run all tests
+# 2. Build CLI binaries for ALL platforms
+# 3. Create GitHub Release with binaries attached
+# 4. Generate changelog from commits
+#
+# Supported Platforms:
+# - Windows (AMD64, ARM64, 386)
+# - Linux (AMD64, ARM64, 386)
+# - macOS (AMD64, ARM64)
+# - FreeBSD (AMD64, ARM64, 386)
+#
+# Made with ❤️ from Claude AI
+# ═══════════════════════════════════════════════════════════════════════════════
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'  # Trigger on tags like v1.0.0, v1.2.3, etc.
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Run tests
+        run: go test -v -race $(go list ./... | grep -v /examples/)
+
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    needs: test
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Needed for changelog generation
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Get version from tag
+        id: get_version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: Build binaries for all platforms
+        run: |
+          mkdir -p dist
+          
+          # ═══════════════════════════════════════════════════════════════
+          # Windows
+          # ═══════════════════════════════════════════════════════════════
+          echo "Building for Windows..."
+          GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o dist/gocrypt-cli-windows-amd64.exe ./cmd/gocrypt-cli
+          GOOS=windows GOARCH=arm64 go build -ldflags="-s -w" -o dist/gocrypt-cli-windows-arm64.exe ./cmd/gocrypt-cli
+          GOOS=windows GOARCH=386 go build -ldflags="-s -w" -o dist/gocrypt-cli-windows-386.exe ./cmd/gocrypt-cli
+          
+          # ═══════════════════════════════════════════════════════════════
+          # Linux
+          # ═══════════════════════════════════════════════════════════════
+          echo "Building for Linux..."
+          GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o dist/gocrypt-cli-linux-amd64 ./cmd/gocrypt-cli
+          GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o dist/gocrypt-cli-linux-arm64 ./cmd/gocrypt-cli
+          GOOS=linux GOARCH=386 go build -ldflags="-s -w" -o dist/gocrypt-cli-linux-386 ./cmd/gocrypt-cli
+          
+          # ═══════════════════════════════════════════════════════════════
+          # macOS (Darwin)
+          # ═══════════════════════════════════════════════════════════════
+          echo "Building for macOS..."
+          GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o dist/gocrypt-cli-darwin-amd64 ./cmd/gocrypt-cli
+          GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o dist/gocrypt-cli-darwin-arm64 ./cmd/gocrypt-cli
+          
+          # ═══════════════════════════════════════════════════════════════
+          # FreeBSD
+          # ═══════════════════════════════════════════════════════════════
+          echo "Building for FreeBSD..."
+          GOOS=freebsd GOARCH=amd64 go build -ldflags="-s -w" -o dist/gocrypt-cli-freebsd-amd64 ./cmd/gocrypt-cli
+          GOOS=freebsd GOARCH=arm64 go build -ldflags="-s -w" -o dist/gocrypt-cli-freebsd-arm64 ./cmd/gocrypt-cli
+          GOOS=freebsd GOARCH=386 go build -ldflags="-s -w" -o dist/gocrypt-cli-freebsd-386 ./cmd/gocrypt-cli
+          
+          echo "Build complete!"
+          ls -la dist/
+
+      - name: Create checksums
+        run: |
+          cd dist
+          sha256sum * > checksums.txt
+          cat checksums.txt
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          name: GoCrypt ${{ steps.get_version.outputs.VERSION }}
+          body: |
+            ## 🔐 GoCrypt ${{ steps.get_version.outputs.VERSION }}
+            
+            Jasypt-like encryption library for Go.
+            
+            ---
+            
+            ### 📦 Installation (Library)
+            
+            ```bash
+            go get github.com/farizfadian/gocrypt@${{ steps.get_version.outputs.VERSION }}
+            ```
+            
+            ---
+            
+            ### 💻 CLI Installation
+            
+            Download the appropriate binary for your platform from the assets below.
+            
+            Or install via Go:
+            ```bash
+            go install github.com/farizfadian/gocrypt/cmd/gocrypt-cli@${{ steps.get_version.outputs.VERSION }}
+            ```
+            
+            ---
+            
+            ### 🖥️ Supported Platforms
+            
+            | Platform | Architecture | File |
+            |----------|--------------|------|
+            | 🪟 Windows | AMD64 (64-bit) | `gocrypt-cli-windows-amd64.exe` |
+            | 🪟 Windows | ARM64 | `gocrypt-cli-windows-arm64.exe` |
+            | 🪟 Windows | 386 (32-bit) | `gocrypt-cli-windows-386.exe` |
+            | 🐧 Linux | AMD64 (64-bit) | `gocrypt-cli-linux-amd64` |
+            | 🐧 Linux | ARM64 | `gocrypt-cli-linux-arm64` |
+            | 🐧 Linux | 386 (32-bit) | `gocrypt-cli-linux-386` |
+            | 🍎 macOS | AMD64 (Intel) | `gocrypt-cli-darwin-amd64` |
+            | 🍎 macOS | ARM64 (Apple Silicon) | `gocrypt-cli-darwin-arm64` |
+            | 😈 FreeBSD | AMD64 (64-bit) | `gocrypt-cli-freebsd-amd64` |
+            | 😈 FreeBSD | ARM64 | `gocrypt-cli-freebsd-arm64` |
+            | 😈 FreeBSD | 386 (32-bit) | `gocrypt-cli-freebsd-386` |
+            
+            ---
+            
+            ### 🔒 Verify Downloads
+            
+            Use `checksums.txt` to verify your download:
+            ```bash
+            sha256sum -c checksums.txt
+            ```
+            
+            ---
+            
+            Made with ❤️ from Claude AI for Golang developers who need Jasypt
+          files: |
+            dist/gocrypt-cli-windows-amd64.exe
+            dist/gocrypt-cli-windows-arm64.exe
+            dist/gocrypt-cli-windows-386.exe
+            dist/gocrypt-cli-linux-amd64
+            dist/gocrypt-cli-linux-arm64
+            dist/gocrypt-cli-linux-386
+            dist/gocrypt-cli-darwin-amd64
+            dist/gocrypt-cli-darwin-arm64
+            dist/gocrypt-cli-freebsd-amd64
+            dist/gocrypt-cli-freebsd-arm64
+            dist/gocrypt-cli-freebsd-386
+            dist/checksums.txt
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
