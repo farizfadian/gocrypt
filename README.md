@@ -305,6 +305,7 @@ gocrypt-cli encrypt -v "secret_value"
 │ NewEncryptor           → Java Jasypt              ❌ NO    │
 │ NewEncryptor           → NewEncryptor             ✅ YES   │
 │ NewJasyptEncryptor     → Java Jasypt              ✅ YES   │
+│ RustCrypt JasyptEnc    → NewJasyptEncryptor       ✅ YES   │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -512,6 +513,16 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 🔗 Related Projects
+
+- [PyCrypt](https://github.com/farizfadian/pycrypt) - Jasypt-like encryption for Python
+- [NodeCrypt](https://github.com/farizfadian/nodecrypt) - Jasypt-like encryption for Node.js
+- [PHPCrypt](https://github.com/farizfadian/phpcrypt) - Jasypt-like encryption for PHP
+- [RustCrypt](https://github.com/farizfadian/rustcrypt) - Jasypt-like encryption for Rust
+- [Jasypt](http://www.jasypt.org/) - Original Java library
 
 ---
 
