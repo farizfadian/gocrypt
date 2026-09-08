@@ -16,6 +16,10 @@ Language    : Go 1.21+
 License     : MIT
 Dependencies: ZERO (only Go standard library)
 Created     : December 2024
+Status      : ✅ PUBLISHED & TESTED (v1.0.0)
+Install     : go get github.com/farizfadian/gocrypt
+Registry    : Go Modules (no token needed)
+Release     : Auto-publish via GitHub Actions on tag push (v*)
 ```
 
 ---
@@ -113,6 +117,35 @@ decryptedMap, _ := enc.DecryptMap(configMap)
 loader, _ := gocrypt.NewConfigLoader(password)
 config, _ := loader.LoadEnvFile(".env")
 ```
+
+---
+
+---
+
+## 📦 Publish & Release Status
+
+| Item | Status |
+|------|--------|
+| Published | ✅ v1.0.0 on Go Modules |
+| Install | `go get github.com/farizfadian/gocrypt` |
+| CI | ✅ GitHub Actions (multi-OS, multi-Go version) |
+| Release | ✅ Auto-publish on `git tag v*` + `git push origin v*` |
+| Token | Not needed (Go Modules is public) |
+| Cross-language tested | ✅ Encrypt in Go → Decrypt in Python/Node/PHP/Java |
+
+### How to release a new version:
+```bash
+git tag v1.x.x
+git push origin v1.x.x
+# GitHub Actions auto-creates GitHub Release with multi-platform binaries
+```
+
+---
+
+## 📋 Full Context Reference
+
+For complete cross-language context, see:
+`C:\Users\Fariz Fadian\Documents\Fariz\PRIVATE\JASYPT-MULTI-LANGUAGE-CONTEXT.md`
 
 ---
 
