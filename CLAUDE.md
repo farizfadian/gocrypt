@@ -40,16 +40,12 @@ Created     : December 2024
 
 ---
 
-## 🏗️ BizCore Context
+## 🏗️ Java Interop Context
 
-Fariz is building **BizCore** - a comprehensive ERP system:
-- **95% Go-Gin** (Core API)
-- **5% Java** (JasperReport for PDF/Excel)
-
-Both need to read SAME encrypted config → Use `NewJasyptEncryptor`.
+Typical deployment: a Go API and a Java service (for example JasperReport for PDF/Excel) read the SAME encrypted config → Use `NewJasyptEncryptor`.
 
 ```go
-// ✅ CORRECT for BizCore
+// ✅ CORRECT when Java must read the value
 enc, _ := gocrypt.NewJasyptEncryptor(password)
 
 // ❌ WRONG - Java cannot read
