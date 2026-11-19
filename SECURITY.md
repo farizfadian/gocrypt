@@ -108,10 +108,18 @@ enc, _ := gocrypt.NewEncryptor(password,
 
 | Property | Value |
 |----------|-------|
-| Algorithm | PBEWithHmacSHA256AndAES_256 |
+| Algorithm | PBEWithHmacSHA256AndAES_256 (family layout) |
+| Cipher | AES-256-CBC with PKCS7 padding |
 | Key Derivation | PBKDF2-HMAC-SHA256 |
 | Default Iterations | 1,000 |
 | Salt Size | 16 bytes (random) |
+| IV | Derived from PBKDF2 (not stored in the output) |
+| Authentication | None (padding check only) |
+| Java Jasypt | Cannot read this layout, and GoCrypt cannot read Java's (see README) |
+
+"HmacSHA256" in the algorithm name is the PBKDF2 function that derives the key. It is not a MAC over the
+ciphertext: tampering is not detected, and a wrong password is caught by the padding check most of the
+time, not always. The same applies to `JasyptEncryptor`. Only `Encryptor` (AES-256-GCM) is authenticated.
 
 ---
 

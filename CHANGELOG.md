@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- **Corrected:** `NewJasyptStrongEncryptor` values cannot be read by Java Jasypt, and Java Jasypt strong
+  values cannot be read by GoCrypt. The README said they could. The strong mode writes the family layout
+  `salt ‖ ciphertext` with the IV derived from PBKDF2, while Java Jasypt writes
+  `salt ‖ random IV ‖ ciphertext`. `NewJasyptEncryptor` (PBEWithMD5AndDES) is the only mode Java Jasypt reads.
+- **Corrected:** the strong mode is not authenticated. The README listed "HMAC"; "HmacSHA256" is only the
+  PBKDF2 function.
+- Added a "which mode can who read" table, a note that `ENC(...)` does not record its mode, and a list of
+  the interoperability checks that were actually run (Java Jasypt 1.9.3, plain JDK code, RustCrypt 1.0.0).
+- Documented that `ConfigLoader` only decrypts `NewEncryptor` values.
+- No encryption behaviour changed.
+
+### Tests
+- Added `interop_test.go`: decrypt-only tests with stored values produced by Java Jasypt 1.9.3, plain JDK
+  code and RustCrypt 1.0.0, including non-ASCII plaintext and a non-ASCII password.
+
 ### Planned
 - Add more framework integration examples (Echo, Fiber, Chi)
 - Add Docker image for CLI

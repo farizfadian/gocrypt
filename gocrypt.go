@@ -4,7 +4,11 @@
 // GoCrypt offers three encryption algorithms:
 //   - Encryptor: AES-256-GCM (recommended for new projects)
 //   - JasyptEncryptor: PBEWithMD5AndDES (compatible with Java Jasypt default)
-//   - JasyptStrongEncryptor: PBEWithHmacSHA256AndAES_256 (Jasypt strong encryption)
+//   - JasyptStrongEncryptor: PBKDF2-HMAC-SHA256 with AES-256-CBC (shared with the
+//     GoCrypt family only; Java Jasypt cannot read it)
+//
+// An ENC(...) value does not record which algorithm made it, so the reader
+// must use the same encryptor type as the writer.
 //
 // Basic usage:
 //

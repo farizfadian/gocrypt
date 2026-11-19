@@ -1,5 +1,7 @@
 // Package gocrypt provides Jasypt-compatible encryption/decryption.
-// This file implements the original Jasypt algorithms for backward compatibility.
+// This file implements JasyptEncryptor, which is compatible with Java Jasypt's
+// default algorithm, and JasyptStrongEncryptor, which is named after a Jasypt
+// algorithm but is NOT readable by Java Jasypt (see its documentation).
 package gocrypt
 
 import (
@@ -271,11 +273,23 @@ func pkcs5Unpad(data []byte) ([]byte, error) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// PBEWithHmacSHA256AndAES_256 - Stronger Jasypt Algorithm
+// PBEWithHmacSHA256AndAES_256 (family layout) - NOT readable by Java Jasypt
 // ════════════════════════════════════════════════════════════════════════════
 
-// JasyptStrongEncryptor provides compatibility with Jasypt's stronger algorithm.
-// It uses PBEWithHmacSHA256AndAES_256 which is more secure than the default.
+// JasyptStrongEncryptor encrypts with AES-256-CBC and a key derived with
+// PBKDF2-HMAC-SHA256. It is stronger than JasyptEncryptor and is shared with
+// the other libraries of the GoCrypt family.
+//
+// It is NOT compatible with Java Jasypt. The name follows Jasypt's
+// PBEWithHmacSHA256AndAES_256, but the layout differs: this type derives the
+// IV from PBKDF2 and writes base64(salt || ciphertext), while Java Jasypt uses
+// a random IV and writes base64(salt || iv || ciphertext). Neither side can
+// read the other's values, and decrypting a Java value here can return
+// corrupted text instead of an error. Use JasyptEncryptor when Java is involved.
+//
+// The ciphertext is not authenticated: "HmacSHA256" is only the PBKDF2
+// function. A wrong password is caught by the padding check most of the time,
+// not always.
 //
 // Example:
 //
@@ -306,7 +320,9 @@ func WithStrongSaltSize(size int) JasyptStrongOption {
 	}
 }
 
-// NewJasyptStrongEncryptor creates a new encryptor using PBEWithHmacSHA256AndAES_256
+// NewJasyptStrongEncryptor creates a new encryptor using PBKDF2-HMAC-SHA256 and
+// AES-256-CBC in the family layout. Java Jasypt cannot read its output; see
+// JasyptStrongEncryptor.
 func NewJasyptStrongEncryptor(password string, opts ...JasyptStrongOption) (*JasyptStrongEncryptor, error) {
 	if password == "" {
 		return nil, ErrEmptyPassword
@@ -371,7 +387,8 @@ func (e *JasyptStrongEncryptor) EncryptWithPrefix(plaintext string) (string, err
 	return EncPrefix + encrypted + EncSuffix, nil
 }
 
-// Decrypt decrypts data encrypted with PBEWithHmacSHA256AndAES_256
+// Decrypt decrypts data encrypted by JasyptStrongEncryptor or by the same mode
+// of another family library. It cannot decrypt Java Jasypt values.
 func (e *JasyptStrongEncryptor) Decrypt(encoded string) (string, error) {
 	if encoded == "" {
 		return "", ErrEmptyValue

@@ -35,6 +35,7 @@ Release     : Auto-publish via GitHub Actions on tag push (v*)
 │   🐍 PyCrypt    github.com/farizfadian/pycrypt     (Python)     │
 │   📦 NodeCrypt  github.com/farizfadian/nodecrypt   (Node.js)    │
 │   🐘 PHPCrypt   github.com/farizfadian/phpcrypt    (PHP)        │
+│   🦀 RustCrypt  github.com/farizfadian/rustcrypt   (Rust)       │
 │   ☕ Jasypt     jasypt.org                         (Java)       │
 │                                                                  │
 │   ALL USE JasyptEncryptor FOR CROSS-LANGUAGE COMPATIBILITY!    │
@@ -81,7 +82,7 @@ gocrypt/
 |-----------|-----------|------------------|
 | `NewEncryptor` | AES-256-GCM | ❌ NO |
 | `NewJasyptEncryptor` | PBEWithMD5AndDES | ✅ YES |
-| `NewJasyptStrongEncryptor` | AES-256-CBC | ✅ YES |
+| `NewJasyptStrongEncryptor` | AES-256-CBC (family layout) | ❌ NO (family only) |
 
 ---
 
@@ -131,7 +132,7 @@ config, _ := loader.LoadEnvFile(".env")
 | CI | ✅ GitHub Actions (multi-OS, multi-Go version) |
 | Release | ✅ Auto-publish on `git tag v*` + `git push origin v*` |
 | Token | Not needed (Go Modules is public) |
-| Cross-language tested | ✅ Encrypt in Go → Decrypt in Python/Node/PHP/Java |
+| Cross-implementation runs (2026-11-19) | ✅ Java Jasypt 1.9.3 on JDK 25 (`--jasypt` only) · ✅ plain JDK (default mode) · ✅ RustCrypt 1.0.0 (all three modes) · NodeCrypt/PyCrypt/PHPCrypt not run from this repo. See README "What has actually been run". |
 
 ### How to release a new version:
 ```bash

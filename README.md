@@ -19,7 +19,7 @@ If you're coming from Java/Spring Boot world and miss Jasypt's simplicity for en
 - ✅ **Familiar `ENC(...)` pattern** - Just like Jasypt in Spring Boot
 - ✅ **Multiple encryption algorithms** - From legacy Jasypt compatibility to modern AES-256-GCM
 - ✅ **Zero external dependencies** - Only uses Go standard library
-- ✅ **Easy migration** - Decrypt existing Jasypt values from Java applications
+- ✅ **Easy migration** - `NewJasyptEncryptor` (PBEWithMD5AndDES) reads and writes values Java Jasypt can use
 - ✅ **CLI tool included** - Encrypt/decrypt from command line
 - ✅ **Framework integrations** - Ready-to-use examples for Go-Gin, and more
 
@@ -81,8 +81,8 @@ GoCrypt provides three encryption algorithms for different use cases:
 | Encryptor | Algorithm | Security | Use Case |
 |-----------|-----------|----------|----------|
 | `NewEncryptor` | AES-256-GCM | ⭐⭐⭐⭐⭐ | **Recommended** for new projects |
-| `NewJasyptStrongEncryptor` | PBEWithHmacSHA256AndAES_256 | ⭐⭐⭐⭐ | Jasypt strong compatibility |
-| `NewJasyptEncryptor` | PBEWithMD5AndDES | ⭐⭐ | Legacy Jasypt compatibility |
+| `NewJasyptStrongEncryptor` | PBEWithHmacSHA256AndAES_256 (family layout) | ⭐⭐⭐⭐ | Shared with the family only (Java Jasypt cannot read it) |
+| `NewJasyptEncryptor` | PBEWithMD5AndDES | ⭐⭐ | Legacy Jasypt compatibility (the only mode Java Jasypt can read) |
 
 ### Choose the Right Algorithm
 
@@ -98,10 +98,15 @@ enc, _ := gocrypt.NewEncryptor(password)
 enc, _ := gocrypt.NewJasyptEncryptor(password)
 
 // ═══════════════════════════════════════════════════════════════════════════
-// For compatibility with Java Jasypt (strong encryption)
+// Stronger, for sharing with the other family libraries only
+// (Java Jasypt cannot read it)
 // ═══════════════════════════════════════════════════════════════════════════
 enc, _ := gocrypt.NewJasyptStrongEncryptor(password)
 ```
+
+An `ENC(...)` value does not record which algorithm made it. Decrypt with the same
+constructor (or the same CLI flag: none, `--jasypt` or `--jasypt-strong`) that encrypted it,
+in every language.
 
 ---
 
@@ -145,6 +150,12 @@ var config struct {
 }
 loader.LoadJSON("config.json", &config)
 ```
+
+> **`ConfigLoader` only decrypts `NewEncryptor` (AES-256-GCM) values.** It does not decrypt values made by
+> `NewJasyptEncryptor`, `NewJasyptStrongEncryptor` or Java Jasypt. For such a value, `LoadEnvFile`,
+> `LoadYAML` and `SetToEnv` return an error, and `LoadJSON` leaves the literal `ENC(...)` string in place
+> without an error. For Jasypt values, read the file yourself and call `DecryptMap` or `DecryptPrefixed` on
+> a `NewJasyptEncryptor`.
 
 ### 2. Set to Environment Variables
 
@@ -296,18 +307,59 @@ gocrypt-cli encrypt -v "secret_value"
 ### ⚠️ Important: Compatibility Matrix
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│            ENCRYPT WITH → DECRYPT WITH                      │
-├─────────────────────────────────────────────────────────────────┤
-│ Java Jasypt (default)  → NewJasyptEncryptor       ✅ YES   │
-│ Java Jasypt (strong)   → NewJasyptStrongEncryptor ✅ YES   │
-│ Java Jasypt (default)  → NewEncryptor             ❌ NO    │
-│ NewEncryptor           → Java Jasypt              ❌ NO    │
-│ NewEncryptor           → NewEncryptor             ✅ YES   │
-│ NewJasyptEncryptor     → Java Jasypt              ✅ YES   │
-│ RustCrypt JasyptEnc    → NewJasyptEncryptor       ✅ YES   │
-└─────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│               ENCRYPT WITH → DECRYPT WITH                            │
+├──────────────────────────────────────────────────────────────────────┤
+│ Java Jasypt (default)    → NewJasyptEncryptor        ✅ YES          │
+│ NewJasyptEncryptor       → Java Jasypt (default)     ✅ YES          │
+│ Java Jasypt (strong)     → NewJasyptStrongEncryptor  ❌ NO (1)       │
+│ NewJasyptStrongEncryptor → Java Jasypt (strong)      ❌ NO (1)       │
+│ Java Jasypt (default)    → NewEncryptor              ❌ NO           │
+│ NewEncryptor             → Java Jasypt               ❌ NO           │
+│ NewEncryptor             → NewEncryptor              ✅ YES          │
+│ RustCrypt (any mode)     → GoCrypt (same mode)       ✅ YES          │
+│ GoCrypt (any mode)       → RustCrypt (same mode)     ✅ YES          │
+└──────────────────────────────────────────────────────────────────────┘
 ```
+
+**(1)** `NewJasyptStrongEncryptor` uses the family layout `base64(salt ‖ ciphertext)`, with the IV derived
+from PBKDF2. Java Jasypt's `PBEWITHHMACSHA256ANDAES_256` (which needs an IV generator, normally
+`RandomIvGenerator`) writes `base64(salt ‖ random IV ‖ ciphertext)`. Both use the same key derivation, but
+their layouts differ, so neither can read the other's values. Decrypting a Java value with
+`NewJasyptStrongEncryptor` can even return corrupted text instead of an error. To share values with Java,
+use `NewJasyptEncryptor`. Changing to Java's layout would have to be a coordinated change across the whole
+family.
+
+### Which mode can who read
+
+| Mode | Constructor | CLI flag | Other family libraries (same mode) | Java Jasypt |
+|------|-------------|----------|------------------------------------|-------------|
+| Default | `NewEncryptor` | *(none)* | ✅ | ❌ |
+| Jasypt | `NewJasyptEncryptor` | `--jasypt` | ✅ | ✅ `PBEWithMD5AndDES`, Jasypt's default algorithm |
+| Strong | `NewJasyptStrongEncryptor` | `--jasypt-strong` | ✅ | ❌ |
+
+The default and strong modes are family-only. `--jasypt` is the only mode real Java Jasypt reads. The
+family column is the shared design; the next section lists which pairs were actually run.
+
+An `ENC(...)` value does not record its mode, so both sides must use the same constructor or flag. With
+the wrong one, decryption fails, or in the unauthenticated modes it can return corrupted text.
+
+### What has actually been run
+
+Only the rows below were executed, on 2026-11-19 (Windows 11, amd64) with the GoCrypt v1.0.0 code. A
+matching layout on paper is not a test.
+
+| Counterpart | Mode | Result |
+|-------------|------|--------|
+| Java Jasypt 1.9.3 (JDK 25.0.2), `PBEWithMD5AndDES`, default settings | `NewJasyptEncryptor`, both directions | ✅ including non-ASCII plaintext and a non-ASCII password |
+| Java Jasypt 1.9.3 (JDK 25.0.2), `PBEWITHHMACSHA256ANDAES_256` + `RandomIvGenerator` | `NewJasyptStrongEncryptor`, both directions | ❌ neither side reads the other |
+| Java Jasypt 1.9.3 (JDK 25.0.2), both algorithms above | `NewEncryptor` → Jasypt | ❌ Jasypt cannot read the default mode |
+| JDK 25.0.2 only (`PBKDF2WithHmacSHA256` + `AES/GCM/NoPadding`) | `NewEncryptor`, both directions | ✅ including non-ASCII plaintext and a non-ASCII password |
+| RustCrypt 1.0.0 (built from its commit `22594c7`) | all three modes, both directions | ✅ including non-ASCII plaintext and a non-ASCII password |
+| NodeCrypt, PyCrypt, PHPCrypt | any | not run from this repository; see each project's own notes |
+
+`interop_test.go` stores values produced by Java Jasypt, plain JDK code and RustCrypt, and decrypts
+them on every test run.
 
 ### Scenario 1: Migrate from Java (Decrypt existing ENC values)
 
@@ -343,16 +395,20 @@ encrypted, _ := enc.EncryptWithPrefix("mySecret")
 // Only use if you don't need Java compatibility
 ```
 
-### For Jasypt Strong Encryption
+### Strong Mode Is Not for Java
 
-If Java uses `PBEWITHHMACSHA256ANDAES_256`:
+`NewJasyptStrongEncryptor` is named after Jasypt's `PBEWITHHMACSHA256ANDAES_256`, but it writes the
+family layout, not Java's (see note (1) above). Use it to share values between family libraries:
 
 ```go
 enc, _ := gocrypt.NewJasyptStrongEncryptor(password,
-    gocrypt.WithStrongIterations(1000), // match Java config
+    gocrypt.WithStrongIterations(1000), // every reader must use the same value
 )
 decrypted, _ := enc.DecryptPrefixed(encryptedValue)
 ```
+
+If the value comes from Java, or a Java service must read it, use `NewJasyptEncryptor` and keep Java on
+`PBEWithMD5AndDES`.
 
 ### Migration from Jasypt to GoCrypt
 
@@ -401,8 +457,12 @@ enc, _ := gocrypt.NewJasyptStrongEncryptor(password,
 | Algorithm | Cipher | Key Derivation | Auth | Security |
 |-----------|--------|----------------|------|----------|
 | GoCrypt Default | AES-256-GCM | PBKDF2-SHA256 | AEAD | ✅ Strong |
-| Jasypt Strong | AES-256-CBC | PBKDF2-SHA256 | HMAC | ✅ Good |
+| Jasypt Strong | AES-256-CBC | PBKDF2-SHA256 | None (padding only) | ✅ Good |
 | Jasypt Default | DES-CBC | PBKDF1-MD5 | None | ⚠️ Legacy |
+
+Only `NewEncryptor` is authenticated. "HmacSHA256" in the strong mode's algorithm name is the PBKDF2
+function that derives the key; it is not a MAC over the ciphertext. In both Jasypt modes a wrong password
+is caught by the padding check most of the time, not always, and tampering is not detected.
 
 ### Best Practices
 

@@ -42,7 +42,7 @@ func LoadConfig() (*Config, error) {
 	// Choose encryptor based on your needs:
 	// - NewEncryptor: AES-256-GCM (recommended for new projects)
 	// - NewJasyptEncryptor: PBEWithMD5AndDES (compatible with Java Jasypt)
-	// - NewJasyptStrongEncryptor: PBEWithHmacSHA256AndAES_256 (Jasypt strong)
+	// - NewJasyptStrongEncryptor: PBKDF2-HMAC-SHA256 + AES-256-CBC (family only, not Java Jasypt)
 	
 	enc, err := gocrypt.NewEncryptor(password)
 	if err != nil {
