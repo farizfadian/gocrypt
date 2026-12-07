@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a "which mode can who read" table, a note that `ENC(...)` does not record its mode, and a list of
   the interoperability checks that were actually run (Java Jasypt 1.9.3, plain JDK code, RustCrypt 1.0.0).
 - Documented that `ConfigLoader` only decrypts `NewEncryptor` values.
+- Added JavaCrypt, the sixth family library, to the related projects and the compatibility tables, with
+  the interoperability run of 2026-12-08 (JavaCrypt 1.0.0, all three modes, both directions).
 - No encryption behaviour changed.
 
 ### Tests

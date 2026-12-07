@@ -319,6 +319,8 @@ gocrypt-cli encrypt -v "secret_value"
 │ NewEncryptor             → NewEncryptor              ✅ YES          │
 │ RustCrypt (any mode)     → GoCrypt (same mode)       ✅ YES          │
 │ GoCrypt (any mode)       → RustCrypt (same mode)     ✅ YES          │
+│ JavaCrypt (any mode)     → GoCrypt (same mode)       ✅ YES          │
+│ GoCrypt (any mode)       → JavaCrypt (same mode)     ✅ YES          │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -341,13 +343,16 @@ family.
 The default and strong modes are family-only. `--jasypt` is the only mode real Java Jasypt reads. The
 family column is the shared design; the next section lists which pairs were actually run.
 
+From Java, the family library is [JavaCrypt](https://github.com/farizfadian/javacrypt): it reads and
+writes all three modes. Java Jasypt itself still reads only `--jasypt`.
+
 An `ENC(...)` value does not record its mode, so both sides must use the same constructor or flag. With
 the wrong one, decryption fails, or in the unauthenticated modes it can return corrupted text.
 
 ### What has actually been run
 
-Only the rows below were executed, on 2026-11-19 (Windows 11, amd64) with the GoCrypt v1.0.0 code. A
-matching layout on paper is not a test.
+Only the rows below were executed (Windows 11, amd64) with the GoCrypt v1.0.0 code, on 2026-11-19 unless
+a row gives another date. A matching layout on paper is not a test.
 
 | Counterpart | Mode | Result |
 |-------------|------|--------|
@@ -356,6 +361,7 @@ matching layout on paper is not a test.
 | Java Jasypt 1.9.3 (JDK 25.0.2), both algorithms above | `NewEncryptor` → Jasypt | ❌ Jasypt cannot read the default mode |
 | JDK 25.0.2 only (`PBKDF2WithHmacSHA256` + `AES/GCM/NoPadding`) | `NewEncryptor`, both directions | ✅ including non-ASCII plaintext and a non-ASCII password |
 | RustCrypt 1.0.0 (built from its commit `22594c7`) | all three modes, both directions | ✅ including non-ASCII plaintext and a non-ASCII password |
+| JavaCrypt 1.0.0 (release jar, JDK 25.0.2), run on 2026-12-08 | all three modes, both directions | ✅ with an ASCII password and ASCII plaintext |
 | NodeCrypt, PyCrypt, PHPCrypt | any | not run from this repository; see each project's own notes |
 
 `interop_test.go` stores values produced by Java Jasypt, plain JDK code and RustCrypt, and decrypts
@@ -582,6 +588,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [NodeCrypt](https://github.com/farizfadian/nodecrypt) - Jasypt-like encryption for Node.js
 - [PHPCrypt](https://github.com/farizfadian/phpcrypt) - Jasypt-like encryption for PHP
 - [RustCrypt](https://github.com/farizfadian/rustcrypt) - Jasypt-like encryption for Rust
+- [JavaCrypt](https://github.com/farizfadian/javacrypt) - Jasypt-like encryption for Java (all three family modes)
 - [Jasypt](http://www.jasypt.org/) - Original Java library
 
 ---
