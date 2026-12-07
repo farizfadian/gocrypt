@@ -139,7 +139,12 @@ database:
 
 ```go
 config, _ := loader.LoadYAML("config.yaml")
+fmt.Println(config["password"]) // decrypted value; the key is "password", not "database.password"
 ```
+
+`LoadYAML` is a small line-based reader, not a full YAML parser. Nested keys come back under
+their own name (`host`, `password`), the section line becomes an empty `database` entry, and
+two sections that use the same key name overwrite each other. Keep key names unique in the file.
 
 #### JSON File
 ```go
@@ -398,7 +403,8 @@ enc, _ := gocrypt.NewEncryptor(password)
 encrypted, _ := enc.EncryptWithPrefix("mySecret")
 
 // ⚠️ This CANNOT be decrypted by Java Jasypt!
-// Only use if you don't need Java compatibility
+// Only use it if Java Jasypt never has to read the value
+// (from Java, the family library JavaCrypt can read it)
 ```
 
 ### Strong Mode Is Not for Java
@@ -532,9 +538,13 @@ gocrypt/
 ├── config_loader.go        # Config file loader
 ├── gocrypt_test.go         # Unit tests
 ├── jasypt_compat_test.go   # Jasypt compatibility tests
+├── interop_test.go         # Decrypt-only tests with values from other implementations
 ├── go.mod
 ├── LICENSE
 ├── README.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
 ├── CLAUDE.md               # Development context for Claude AI
 ├── cmd/
 │   └── gocrypt-cli/
@@ -552,15 +562,18 @@ gocrypt/
 ## 🧪 Testing
 
 ```bash
-# Run all tests
-go test -v ./...
+# Run all tests (the library and its tests are the root package)
+go test -v .
 
 # Run with coverage
-go test -cover ./...
+go test -cover .
 
 # Run benchmarks
-go test -bench=. ./...
+go test -bench=. .
 ```
+
+`go test ./...` fails from the repository root: it also tries to build `examples/gin-integration`,
+which imports Gin, and this module has no dependencies.
 
 ---
 

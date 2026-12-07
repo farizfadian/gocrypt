@@ -59,7 +59,7 @@ password := "myHardcodedPassword"
 // ✅ For new projects: Use AES-256-GCM (most secure)
 enc, _ := gocrypt.NewEncryptor(password)
 
-// ⚠️ For Java compatibility only: Use JasyptEncryptor
+// ⚠️ For Java Jasypt compatibility only: Use JasyptEncryptor
 // Note: PBEWithMD5AndDES is considered weak
 enc, _ := gocrypt.NewJasyptEncryptor(password)
 ```

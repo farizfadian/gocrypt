@@ -39,7 +39,8 @@ Release     : Auto-publish via GitHub Actions on tag push (v*)
 │   ☕ JavaCrypt  github.com/farizfadian/javacrypt   (Java)       │
 │   ☕ Jasypt     jasypt.org                         (Java)       │
 │                                                                  │
-│   ALL USE JasyptEncryptor FOR CROSS-LANGUAGE COMPATIBILITY!    │
+│   JAVA JASYPT READS ONLY JasyptEncryptor. FAMILY LIBRARIES     │
+│   READ EACH OTHER IN THE SAME MODE (see README for what ran).  │
 │                                                                  │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -54,7 +55,7 @@ Typical deployment: a Go API and a Java service (for example JasperReport for PD
 // ✅ CORRECT when Java must read the value
 enc, _ := gocrypt.NewJasyptEncryptor(password)
 
-// ❌ WRONG - Java cannot read
+// ❌ WRONG - Java Jasypt cannot read
 enc, _ := gocrypt.NewEncryptor(password)
 ```
 
@@ -71,6 +72,7 @@ gocrypt/
 ├── config_loader.go        # Load .env, YAML, JSON
 ├── gocrypt_test.go         # Unit tests
 ├── jasypt_compat_test.go   # Jasypt tests
+├── interop_test.go         # Decrypt-only tests with stored foreign values
 ├── cmd/gocrypt-cli/        # CLI tool
 └── examples/               # Usage examples
 ```
@@ -79,7 +81,7 @@ gocrypt/
 
 ## 🔐 Three Encryptors
 
-| Encryptor | Algorithm | Java Compatible? |
+| Encryptor | Algorithm | Java Jasypt compatible? |
 |-----------|-----------|------------------|
 | `NewEncryptor` | AES-256-GCM | ❌ NO |
 | `NewJasyptEncryptor` | PBEWithMD5AndDES | ✅ YES |
@@ -91,7 +93,7 @@ gocrypt/
 
 ```bash
 # Test
-go test -v ./...
+go test -v .          # not ./... (that also builds examples/gin-integration, which needs Gin)
 
 # Build CLI
 cd cmd/gocrypt-cli && go build

@@ -21,11 +21,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documented that `ConfigLoader` only decrypts `NewEncryptor` values.
 - Added JavaCrypt, the sixth family library, to the related projects and the compatibility tables, with
   the interoperability run of 2026-12-08 (JavaCrypt 1.0.0, all three modes, both directions).
+- Replaced `go test ./...` in the README, CONTRIBUTING and CLAUDE.md with commands that work from the
+  repository root. `./...` also builds `examples/gin-integration`, which imports Gin.
+- Documented how `LoadYAML` treats nested keys: they come back under their own name, and two sections
+  that use the same key name overwrite each other.
+- Wording: statements about Java now say "Java Jasypt" where they mean Jasypt, since JavaCrypt reads all
+  three modes from Java.
 - No encryption behaviour changed.
+
+### Changed
+- CLI help text only: `--jasypt-strong` is described as the family's strong algorithm
+  (PBKDF2 + AES-256-CBC) that Java Jasypt cannot read. It was described as "Jasypt strong algorithm".
+  The flag itself behaves as before.
 
 ### Tests
 - Added `interop_test.go`: decrypt-only tests with stored values produced by Java Jasypt 1.9.3, plain JDK
   code and RustCrypt 1.0.0, including non-ASCII plaintext and a non-ASCII password.
+- `TestJasyptWrongPassword` no longer fails at random (about 0.7% of runs). It required an error for a
+  wrong password on a freshly encrypted value, but PBEWithMD5AndDES has no authentication tag, so a wrong
+  password sometimes passes the padding check and returns garbage. The test now requires the error on a
+  stored value, where the outcome is fixed, and for fresh values checks that the plaintext never comes back.
 
 ### Planned
 - Add more framework integration examples (Echo, Fiber, Chi)

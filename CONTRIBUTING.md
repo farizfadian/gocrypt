@@ -44,7 +44,7 @@ Feature requests are welcome! Please include:
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes
-4. Run tests (`go test -v ./...`)
+4. Run tests (`go test -v .`)
 5. Commit your changes (`git commit -m 'Add amazing feature'`)
 6. Push to the branch (`git push origin feature/amazing-feature`)
 7. Open a Pull Request
@@ -71,8 +71,8 @@ git remote add upstream https://github.com/farizfadian/gocrypt.git
 # Install dependencies (none required - zero dependencies!)
 go mod download
 
-# Run tests
-go test -v ./...
+# Run tests (the library and its tests are the root package)
+go test -v .
 
 # Build CLI
 cd cmd/gocrypt-cli
@@ -83,17 +83,23 @@ go build -o gocrypt-cli
 
 ```bash
 # Run all tests
-go test -v ./...
+go test -v .
 
 # Run with coverage
-go test -cover ./...
+go test -cover .
 
 # Run with race detection
-go test -race ./...
+go test -race .
 
 # Run benchmarks
-go test -bench=. ./...
+go test -bench=. .
+
+# Vet the library and the CLI
+go vet . ./cmd/...
 ```
+
+`go test ./...` fails from the repository root: it also tries to build `examples/gin-integration`,
+which imports Gin, and this module has no dependencies. CI leaves `examples/` out as well.
 
 ---
 
