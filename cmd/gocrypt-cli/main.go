@@ -73,7 +73,8 @@ Options:
   -o, --output      Output file path
   --no-prefix       Don't wrap encrypted value with ENC(...)
   --jasypt          Use Jasypt-compatible algorithm (PBEWithMD5AndDES)
-  --jasypt-strong   Use Jasypt strong algorithm (PBEWithHmacSHA256AndAES_256)
+  --jasypt-strong   Use the family's strong algorithm (PBKDF2 + AES-256-CBC).
+                    Java Jasypt cannot read it.
 
 Examples:
   # Encrypt a database password
@@ -126,7 +127,7 @@ func encryptCmd(args []string) {
 	fs.StringVar(value, "value", "", "Value to encrypt")
 	noPrefix := fs.Bool("no-prefix", false, "Don't wrap with ENC(...)")
 	jasypt := fs.Bool("jasypt", false, "Use Jasypt-compatible algorithm")
-	jasyptStrong := fs.Bool("jasypt-strong", false, "Use Jasypt strong algorithm")
+	jasyptStrong := fs.Bool("jasypt-strong", false, "Use the family's strong algorithm (Java Jasypt cannot read it)")
 	fs.Parse(args)
 
 	pwd := getPassword(*password)
@@ -168,7 +169,7 @@ func decryptCmd(args []string) {
 	value := fs.String("v", "", "Value to decrypt")
 	fs.StringVar(value, "value", "", "Value to decrypt")
 	jasypt := fs.Bool("jasypt", false, "Use Jasypt-compatible algorithm")
-	jasyptStrong := fs.Bool("jasypt-strong", false, "Use Jasypt strong algorithm")
+	jasyptStrong := fs.Bool("jasypt-strong", false, "Use the family's strong algorithm (Java Jasypt cannot read it)")
 	fs.Parse(args)
 
 	pwd := getPassword(*password)
@@ -212,7 +213,7 @@ func encryptFileCmd(args []string) {
 	output := fs.String("o", "", "Output file path")
 	fs.StringVar(output, "output", "", "Output file path")
 	jasypt := fs.Bool("jasypt", false, "Use Jasypt-compatible algorithm")
-	jasyptStrong := fs.Bool("jasypt-strong", false, "Use Jasypt strong algorithm")
+	jasyptStrong := fs.Bool("jasypt-strong", false, "Use the family's strong algorithm (Java Jasypt cannot read it)")
 	fs.Parse(args)
 
 	pwd := getPassword(*password)
@@ -293,7 +294,7 @@ func decryptFileCmd(args []string) {
 	output := fs.String("o", "", "Output file path")
 	fs.StringVar(output, "output", "", "Output file path")
 	jasypt := fs.Bool("jasypt", false, "Use Jasypt-compatible algorithm")
-	jasyptStrong := fs.Bool("jasypt-strong", false, "Use Jasypt strong algorithm")
+	jasyptStrong := fs.Bool("jasypt-strong", false, "Use the family's strong algorithm (Java Jasypt cannot read it)")
 	fs.Parse(args)
 
 	pwd := getPassword(*password)
