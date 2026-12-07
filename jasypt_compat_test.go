@@ -69,14 +69,25 @@ func TestJasyptEncryptWithPrefix(t *testing.T) {
 }
 
 func TestJasyptWrongPassword(t *testing.T) {
-	enc1, _ := NewJasyptEncryptor("correctPassword")
-	enc2, _ := NewJasyptEncryptor("wrongPassword")
+	// PBEWithMD5AndDES is CBC with padding and no authentication tag, so the
+	// padding check is the only thing that can notice a wrong password.
+	wrong, _ := NewJasyptEncryptor("wrongPassword")
 
-	encrypted, _ := enc1.Encrypt("secret")
-
-	_, err := enc2.Decrypt(encrypted)
-	if err == nil {
+	// A stored value makes that check repeatable, because the salt is part of
+	// the value. This is the Java Jasypt 1.9.3 value for "hello" from
+	// interop_test.go; with this wrong password its padding is always invalid.
+	if _, err := wrong.Decrypt("bLk+V1kO4Fe2jbl60zTdMg=="); err == nil {
 		t.Error("Decryption with wrong password should fail")
+	}
+
+	// With a fresh random salt, a little under 1% of wrong-password attempts
+	// pass the padding check by chance and return garbage with no error.
+	// Requiring an error here made this test fail at random. What must never
+	// come back is the plaintext.
+	enc, _ := NewJasyptEncryptor("correctPassword")
+	encrypted, _ := enc.Encrypt("secret")
+	if got, err := wrong.Decrypt(encrypted); err == nil && got == "secret" {
+		t.Error("Decryption with wrong password returned the plaintext")
 	}
 }
 
