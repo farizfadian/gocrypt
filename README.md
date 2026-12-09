@@ -367,10 +367,18 @@ a row gives another date. A matching layout on paper is not a test.
 | JDK 25.0.2 only (`PBKDF2WithHmacSHA256` + `AES/GCM/NoPadding`) | `NewEncryptor`, both directions | ✅ including non-ASCII plaintext and a non-ASCII password |
 | RustCrypt 1.0.0 (built from its commit `22594c7`) | all three modes, both directions | ✅ including non-ASCII plaintext and a non-ASCII password |
 | JavaCrypt 1.0.0 (release jar, JDK 25.0.2), run on 2026-12-08 | all three modes, both directions | ✅ with an ASCII password and ASCII plaintext |
-| NodeCrypt, PyCrypt, PHPCrypt | any | not run from this repository; see each project's own notes |
+| NodeCrypt, PyCrypt, PHPCrypt | any | not run from this repository; the family matrix below covers them |
 
 `interop_test.go` stores values produced by Java Jasypt, plain JDK code and RustCrypt, and decrypts
 them on every test run.
+
+The family also keeps a shared compatibility matrix,
+[crypt-family-compat](https://github.com/farizfadian/crypt-family-compat). It installs every family
+library from its published release, verifies each download, and lets every library decrypt what
+every other one writes, in GitHub Actions on Linux. GoCrypt v1.0.1 is pinned
+there as the reference. Its run of 2026-12-09 (UTC), with GoCrypt 1.0.1, PyCrypt 1.0.2, NodeCrypt
+1.0.1, PHPCrypt 1.0.1, RustCrypt 1.0.1 and JavaCrypt 1.0.0, had no failing cell. See that repository
+for the current results.
 
 ### Scenario 1: Migrate from Java (Decrypt existing ENC values)
 

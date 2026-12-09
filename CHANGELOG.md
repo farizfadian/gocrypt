@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- Linked the family compatibility matrix, crypt-family-compat, from the README's interoperability
+  section. GoCrypt v1.0.1 is pinned there as the reference.
+
 ### Planned
 - Add more framework integration examples (Echo, Fiber, Chi)
 - Add Docker image for CLI
