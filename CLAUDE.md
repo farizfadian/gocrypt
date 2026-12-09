@@ -16,7 +16,7 @@ Language    : Go 1.21+
 License     : MIT
 Dependencies: ZERO (only Go standard library)
 Created     : December 2024
-Status      : ✅ PUBLISHED & TESTED (v1.0.0)
+Status      : ✅ PUBLISHED & TESTED (v1.0.1)
 Install     : go get github.com/farizfadian/gocrypt
 Registry    : Go Modules (no token needed)
 Release     : Auto-publish via GitHub Actions on tag push (v*)
@@ -130,7 +130,7 @@ config, _ := loader.LoadEnvFile(".env")
 
 | Item | Status |
 |------|--------|
-| Published | ✅ v1.0.0 on Go Modules |
+| Published | ✅ v1.0.1 on Go Modules (latest, 2026-12-10). v1.0.0 remains available; both write the same values |
 | Install | `go get github.com/farizfadian/gocrypt` |
 | CI | ✅ GitHub Actions (multi-OS, multi-Go version) |
 | Release | ✅ Auto-publish on `git tag v*` + `git push origin v*` |
@@ -139,7 +139,11 @@ config, _ := loader.LoadEnvFile(".env")
 
 ### How to release a new version:
 ```bash
-git tag v1.x.x
+# 1. Set `const version` in cmd/gocrypt-cli/main.go to 1.x.x.
+#    The release workflow does NOT take the version from the tag.
+# 2. Move the CHANGELOG [Unreleased] entries under [1.x.x] - <date>.
+# 3. Commit, push to main, and wait for CI to pass on that commit.
+git tag -a v1.x.x -m "GoCrypt v1.x.x"
 git push origin v1.x.x
 # GitHub Actions auto-creates GitHub Release with multi-platform binaries
 ```
